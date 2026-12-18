@@ -39,6 +39,7 @@ class PostFormRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:160'],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'slug' => ['required', 'alpha_dash', 'max:180', $slugMustBeUnique],
             'excerpt' => ['nullable', 'string', 'max:300'],
             'body' => ['required', 'string'],

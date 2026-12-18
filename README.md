@@ -14,10 +14,10 @@ cd laravel-crud-app
 composer install
 ```
 
-Copy `.env.example` to `.env`. If `database/database.sqlite` does not exist yet, create an empty file there. For example, in PowerShell:
+Copy `.env.example` to `.env` if you do not already have one. If `database/database.sqlite` does not exist yet, create an empty file there. For example, in PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
 ```
 
@@ -25,11 +25,13 @@ Then prepare the local app and start Laravel:
 
 ```bash
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
 php artisan serve
 ```
 
 Open the local address printed by `artisan serve`. Choose **Write your first post** and follow the request through the lessons in [`docs/README.md`](docs/README.md).
+
+The starter categories are added by the seeder. Your posts and the SQLite database file stay on your machine; they are not part of the public GitHub repository.
 
 ## Follow one post through the app
 
@@ -37,10 +39,11 @@ When you submit the blog form, Laravel carries the post through a handful of fil
 
 1. The browser sends the form to `POST /posts`.
 2. [`routes/web.php`](routes/web.php) connects that URL to the `store` action.
-3. [`PostFormRequest.php`](app/Http/Requests/PostFormRequest.php) checks the title, slug, excerpt, body, and publication flag.
+3. [`PostFormRequest.php`](app/Http/Requests/PostFormRequest.php) checks the title, category, slug, excerpt, body, and publication flag.
 4. [`PostController.php`](app/Http/Controllers/PostController.php) asks the `Post` model to save the validated fields.
-5. [`Post.php`](app/Models/Post.php) represents the row stored in SQLite; [`create_posts_table.php`](database/migrations/2026_12_18_051358_create_posts_table.php) describes the table.
-6. A Blade page displays the saved post and links to edit or delete it.
+5. [`Post.php`](app/Models/Post.php) represents the row stored in SQLite; [`create_posts_table.php`](database/migrations/2026_12_18_051358_create_posts_table.php) describes its fields.
+6. The post's `category_id` foreign key points to a row represented by [`Category.php`](app/Models/Category.php). A category can have many posts; a post belongs to one category.
+7. A Blade page displays the saved post and its category, with links to edit or delete it.
 
 This sequence is the main learning model: look at what the person does, follow the request, and inspect the database result. The code comments explain the intent of meaningful blocks; the lessons explain why each layer exists and what changes as data moves through it.
 
@@ -50,12 +53,12 @@ This sequence is the main learning model: look at what the person does, follow t
 | --- | --- | --- |
 | Open the post list | `index` route and `PostController::index` | HTTP GET, route names, querying and pagination |
 | Open the new-post form | `create` route and `posts/create.blade.php` | A page can be a response without changing the database |
-| Submit a new post | `store`, `PostFormRequest`, `Post::create` | POST, validation, mass assignment, persistence |
+| Submit a new post | `store`, `PostFormRequest`, `Post::create` | POST, validation, a foreign key, persistence |
 | Open or edit a post | `show`, `edit`, and the `{post}` route value | Route model binding and passing data to a view |
 | Save an edit | `update` and the shared form partial | PUT, method spoofing, unique rules during updates |
 | Delete a post | `destroy` and the delete form | DELETE, CSRF protection, redirect-after-write |
 
-The first version uses one `posts` table on purpose. It makes the complete request cycle visible before adding relationships, user accounts, or more layers. It uses Laravel's resource controller and Eloquent directly; a service or repository layer would hide useful beginner steps here.
+The first version began with one `posts` table. This chapter adds a small `categories` table so the learner can see a one-to-many relationship without introducing authors or accounts yet. It uses Laravel's resource controller and Eloquent directly; a service or repository layer would hide useful beginner steps here.
 
 ## Project map
 
@@ -63,7 +66,8 @@ The first version uses one `posts` table on purpose. It makes the complete reque
 app/Http/Controllers/       Coordinate a request and choose the response
 app/Http/Requests/          Validate post form input
 app/Models/                 Represent post rows with Eloquent
-database/migrations/        Describe the posts table over time
+database/migrations/        Describe posts and categories over time
+database/seeders/           Add starter categories for the post form
 resources/views/layouts/    Share the page frame and navigation
 resources/views/posts/      Render the list, form, and post page
 routes/web.php              Connect browser URLs to controller actions

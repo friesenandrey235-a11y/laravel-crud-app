@@ -9,6 +9,7 @@
                 <p class="eyebrow">A post from the blog</p>
                 <h1>{{ $post->title }}</h1>
                 <p class="table-subtitle">/{{ $post->slug }}</p>
+                <p class="category-line">Filed under <span class="badge badge-category">{{ $post->category?->name ?? 'Uncategorized' }}</span></p>
             </div>
             <span class="badge {{ $post->is_published ? 'badge-published' : 'badge-draft' }}">
                 {{ $post->is_published ? 'Published' : 'Draft' }}

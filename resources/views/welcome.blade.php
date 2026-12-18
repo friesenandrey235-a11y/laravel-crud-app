@@ -25,9 +25,10 @@
                 <div class="flow-step"><strong>Write post</strong><span>browser form</span></div>
                 <div class="flow-step"><strong>POST /posts</strong><span>web route</span></div>
                 <div class="flow-step"><strong>PostFormRequest</strong><span>checks fields</span></div>
+                <div class="flow-step"><strong>category_id</strong><span>links two rows</span></div>
                 <div class="flow-step"><strong>PostController</strong><span>saves the post</span></div>
                 <div class="flow-step"><strong>posts table</strong><span>keeps the row</span></div>
-                <div class="flow-step"><strong>Post page</strong><span>shows the result</span></div>
+                <div class="flow-step"><strong>Post page</strong><span>shows post + category</span></div>
             </aside>
         </div>
     </section>
@@ -66,9 +67,14 @@
                 <p>Use Blade layouts, escaped post content, CSRF protection, and method spoofing.</p>
             </article>
             <article class="lesson-card">
-                <span class="lesson-number">06 · MAKE IT YOURS</span>
+                <span class="lesson-number">06 · CONNECT POSTS</span>
+                <h3>Choose a category</h3>
+                <p>Follow a foreign key and see how one category can belong to many posts.</p>
+            </article>
+            <article class="lesson-card">
+                <span class="lesson-number">07 · MAKE IT YOURS</span>
                 <h3>Choose the next change</h3>
-                <p>Add a category or author, then build toward a small marketplace after the blog.</p>
+                <p>Add authors and comments, then build toward a small marketplace after the blog.</p>
             </article>
         </div>
 

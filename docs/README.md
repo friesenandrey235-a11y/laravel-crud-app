@@ -9,7 +9,8 @@ The blog is the lesson, not just a demo beside the lesson. Start in the browser,
 3. [Give the post a place to live](lessons/03-give-the-post-a-home.md) — connect fields in the form to a migration, SQLite columns, and an Eloquent model.
 4. [Catch a missing title](lessons/04-check-before-saving.md) — see validation errors, old form input, unique slugs, and the create/update difference.
 5. [Show the saved post safely](lessons/05-show-the-post-safely.md) — read a Blade page and understand escaping, CSRF tokens, and HTML form methods.
-6. [Make the blog your own](lessons/06-make-the-blog-your-own.md) — practice a small change, then plan the next project steps.
+6. [Connect posts to categories](lessons/06-post-categories-and-relationships.md) — follow a foreign key through the form and learn `belongsTo` and `hasMany`.
+7. [Make the blog your own](lessons/07-make-the-blog-your-own.md) — practice a small change, then plan the next project steps.
 
 ## A good way to study each lesson
 

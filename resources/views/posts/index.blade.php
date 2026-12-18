@@ -15,7 +15,7 @@
     @if ($posts->isEmpty())
         {{-- An empty database is a useful first state: create a post to see a row appear. --}}
         <section class="empty-state">
-            <p class="eyebrow">Nothing published here yet</p>
+            <p class="eyebrow">No posts yet</p>
             <h2>Your first post starts as a form.</h2>
             <p>Submit a title, slug, and body. Then follow the new row back to this list.</p>
             <a class="button" href="{{ route('posts.create') }}">Create the first post</a>
@@ -28,6 +28,7 @@
                     <thead>
                         <tr>
                             <th scope="col">Post</th>
+                            <th scope="col">Category</th>
                             <th scope="col">Visibility</th>
                             <th scope="col">Last changed</th>
                             <th scope="col"><span class="sr-only">Actions</span></th>
@@ -40,6 +41,7 @@
                                     <a class="post-link" href="{{ route('posts.show', $post) }}">{{ $post->title }}</a>
                                     <span class="table-subtitle">/{{ $post->slug }}</span>
                                 </td>
+                                <td>{{ $post->category?->name ?? 'Uncategorized' }}</td>
                                 <td>
                                     <span class="badge {{ $post->is_published ? 'badge-published' : 'badge-draft' }}">
                                         {{ $post->is_published ? 'Published' : 'Draft' }}

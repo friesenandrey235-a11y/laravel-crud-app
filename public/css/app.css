@@ -400,6 +400,16 @@ tbody tr:last-child td {
     background: #fff3d7;
 }
 
+.badge-category {
+    color: #394a77;
+    background: #edf0fa;
+}
+
+.category-line {
+    margin-bottom: 0;
+    color: var(--muted);
+}
+
 .table-actions {
     display: flex;
     gap: 0.8rem;
@@ -437,7 +447,8 @@ tbody tr:last-child td {
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
     width: 100%;
     padding: 0.72rem 0.8rem;
     border: 1px solid #bdcbc2;
@@ -448,7 +459,8 @@ tbody tr:last-child td {
 }
 
 .field input:focus,
-.field textarea:focus {
+.field textarea:focus,
+.field select:focus {
     border-color: var(--green);
     outline: 3px solid rgb(23 107 80 / 15%);
 }

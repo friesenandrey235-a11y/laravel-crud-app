@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PostFormRequest;
+use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -18,7 +19,8 @@ class PostController extends Controller
     public function index(): View
     {
         return view('posts.index', [
-            'posts' => Post::query()->latest()->paginate(10),
+            // Load each category with the page of posts to avoid one extra query per row.
+            'posts' => Post::query()->with('category')->latest()->paginate(10),
         ]);
     }
 
@@ -29,6 +31,7 @@ class PostController extends Controller
     {
         return view('posts.create', [
             'post' => new Post(),
+            'categories' => Category::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -61,6 +64,7 @@ class PostController extends Controller
     {
         return view('posts.edit', [
             'post' => $post,
+            'categories' => Category::query()->orderBy('name')->get(),
         ]);
     }
 

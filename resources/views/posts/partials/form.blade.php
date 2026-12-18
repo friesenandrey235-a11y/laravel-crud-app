@@ -15,6 +15,22 @@
     </div>
 
     <div class="field">
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id" required aria-describedby="category-help" @if ($errors->has('category_id')) aria-invalid="true" @endif>
+            <option value="">Choose a category</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}" @selected((string) old('category_id', $post->category_id) === (string) $category->id)>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+        <p class="field-help" id="category-help">A category can have many posts; this post belongs to one.</p>
+        @error('category_id')
+            <p class="field-error" role="alert">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div class="field">
         <label for="slug">URL slug</label>
         <input id="slug" name="slug" type="text" maxlength="180" value="{{ old('slug', $post->slug) }}" required aria-describedby="slug-help" @if ($errors->has('slug')) aria-invalid="true" @endif>
         <p class="field-help" id="slug-help">A unique URL-friendly name, for example <code>my-first-laravel-post</code>. This first version still opens posts by ID.</p>
