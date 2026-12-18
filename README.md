@@ -1,58 +1,85 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# The Post Room
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+The Post Room is a small blog built to teach the backend of a Laravel application by following one post from the browser to the database and back. It is a working CRUD app and a guided code-reading exercise: create a post, inspect what Laravel did, then edit and delete it.
 
-## About Laravel
+The explanations, code comments, and interface are in English for the public Laravel community. A short Russian guide is available in [`docs/ru/README.md`](docs/ru/README.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Start the blog locally
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+You need PHP 8.3 or newer, Composer, and the PHP SQLite extension. This app uses plain CSS served from `public/`, so Node.js is not required for the first lesson.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/friesenandrey235-a11y/laravel-crud-app.git
+cd laravel-crud-app
+composer install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Copy `.env.example` to `.env`. If `database/database.sqlite` does not exist yet, create an empty file there. For example, in PowerShell:
 
-## Contributing
+```powershell
+Copy-Item .env.example .env
+if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Then prepare the local app and start Laravel:
 
-## Code of Conduct
+```bash
+php artisan key:generate
+php artisan migrate
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Open the local address printed by `artisan serve`. Choose **Write your first post** and follow the request through the lessons in [`docs/README.md`](docs/README.md).
 
-## Security Vulnerabilities
+## Follow one post through the app
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+When you submit the blog form, Laravel carries the post through a handful of files. Each file has one job, and the lessons connect them in the order the request meets them.
 
-## License
+1. The browser sends the form to `POST /posts`.
+2. [`routes/web.php`](routes/web.php) connects that URL to the `store` action.
+3. [`PostFormRequest.php`](app/Http/Requests/PostFormRequest.php) checks the title, slug, excerpt, body, and publication flag.
+4. [`PostController.php`](app/Http/Controllers/PostController.php) asks the `Post` model to save the validated fields.
+5. [`Post.php`](app/Models/Post.php) represents the row stored in SQLite; [`create_posts_table.php`](database/migrations/2026_12_18_051358_create_posts_table.php) describes the table.
+6. A Blade page displays the saved post and links to edit or delete it.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This sequence is the main learning model: look at what the person does, follow the request, and inspect the database result. The code comments explain the intent of meaningful blocks; the lessons explain why each layer exists and what changes as data moves through it.
+
+## What the first version teaches
+
+| Blog action | What to look at | Backend idea |
+| --- | --- | --- |
+| Open the post list | `index` route and `PostController::index` | HTTP GET, route names, querying and pagination |
+| Open the new-post form | `create` route and `posts/create.blade.php` | A page can be a response without changing the database |
+| Submit a new post | `store`, `PostFormRequest`, `Post::create` | POST, validation, mass assignment, persistence |
+| Open or edit a post | `show`, `edit`, and the `{post}` route value | Route model binding and passing data to a view |
+| Save an edit | `update` and the shared form partial | PUT, method spoofing, unique rules during updates |
+| Delete a post | `destroy` and the delete form | DELETE, CSRF protection, redirect-after-write |
+
+The first version uses one `posts` table on purpose. It makes the complete request cycle visible before adding relationships, user accounts, or more layers. It uses Laravel's resource controller and Eloquent directly; a service or repository layer would hide useful beginner steps here.
+
+## Project map
+
+```text
+app/Http/Controllers/       Coordinate a request and choose the response
+app/Http/Requests/          Validate post form input
+app/Models/                 Represent post rows with Eloquent
+database/migrations/        Describe the posts table over time
+resources/views/layouts/    Share the page frame and navigation
+resources/views/posts/      Render the list, form, and post page
+routes/web.php              Connect browser URLs to controller actions
+public/css/                 Keep the first frontend lesson build-tool free
+docs/                       Walk through this exact blog feature
+```
+
+The first database migration gives a post a title, unique slug, optional excerpt, body, publication flag, and timestamps. A draft and a published post both stay visible in this learning app so the CRUD flow remains easy to inspect; filtering public posts is an exercise, not a hidden behavior.
+
+## Where to go next
+
+- Read the lessons in [`docs/README.md`](docs/README.md), then make one small change yourself.
+- Add authors, categories, and comments to the blog to learn Eloquent relationships and foreign keys.
+- Add sign-in and policies before making post-writing pages available on a public server. The starter app intentionally has no authentication.
+- After the blog, build a small marketplace to practice listings, ownership, and orders. A Todo app can be a shorter optional CRUD exercise along the way.
+
+## Project status
+
+This is a local educational starter, not a production-ready publishing platform. In particular, its post forms are open and its published flag is currently displayed rather than used to restrict the post list. Keep it local until you add authentication, authorization, and the access rules you intend to teach.
